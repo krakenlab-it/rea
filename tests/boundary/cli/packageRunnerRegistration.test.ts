@@ -15,7 +15,7 @@ const ompConfigurationSchema = z.object({
 // Package runners set these variables for the bin they launch from a temporary cache.
 for (const { runner, userAgent } of [
   { runner: "npx", userAgent: "npm/10.9.0 node/v24.11.0 linux x64" },
-  { runner: "bunx", userAgent: "bun/1.4.2 npm/? node/v26.3.0 linux x64" },
+  { runner: "bunx", userAgent: "bun/1.4.2 npm/? node/v26.15.0 linux x64" },
 ] as const) {
   cliTest(
     `${runner} setup registers the pinned ${runner} launcher instead of its cache`,
