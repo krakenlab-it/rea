@@ -6,7 +6,7 @@ import {
 
 const MIB = 1024 * 1024;
 const bun = { node: "24.3.0", bun: "1.4.2" };
-const node = { node: "24.18.0" };
+const node = { node: "24.24.0" };
 
 it("limits a Bun worker on Windows to its heap budget plus Bun's runtime reserve", () => {
   expect(BUN_WORKER_RUNTIME_RESERVE_BYTES).toBe(512 * MIB);

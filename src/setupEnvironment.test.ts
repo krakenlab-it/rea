@@ -107,7 +107,7 @@ it("passes only selected environment to updater subprocesses and drops npm invoc
 
 it.each([
   { userAgent: "npm/10.9.0 node/v24.11.0 win32 x64", runner: "npx" },
-  { userAgent: "bun/1.4.2 npm/? node/v26.3.0 win32 x64", runner: "bunx" },
+  { userAgent: "bun/1.4.2 npm/? node/v26.15.0 win32 x64", runner: "bunx" },
 ] as const)(
   "registers the $runner launcher from a Windows CLI environment snapshot",
   ({ userAgent, runner }) => {

@@ -224,7 +224,7 @@ describe("interactive setup completion", () => {
     },
     {
       npmCommand: "exec",
-      userAgent: "bun/1.4.2 npm/? node/v26.3.0 linux x64",
+      userAgent: "bun/1.4.2 npm/? node/v26.15.0 linux x64",
       launcher: "bunx rea-agents",
     },
   ])(

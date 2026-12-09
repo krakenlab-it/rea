@@ -23,7 +23,7 @@ const execFileAsync = promisify(execFile);
 const UNSUPPORTED_NODE_RECOVERY_LINUX_X64 =
   "REA installation failed: Node.js 20.0.0 is unsupported.\n" +
   "\n" +
-  "REA requires Node.js 22.x (>=22.19), 24.x (>=24.11), or 26+. Install one via:\n" +
+  "REA requires Node.js 22.x (>=22.24), 24.x (>=24.24), or 26.15+. Install one via:\n" +
   "  nvm:  nvm install 24 && nvm use 24      (https://github.com/nvm-sh/nvm)\n" +
   "  fnm:  fnm install 24 && fnm use 24      (https://github.com/Schniz/fnm)\n" +
   "  Direct download for linux/x64:\n" +
@@ -43,24 +43,31 @@ describe("curl installer scenarios", { timeout: 20_000 }, () => {
     expect(await readdir(fixture.temporary)).toEqual([]);
   });
 
-  it.each(["22.19.0", "24.11.0", "26.0.0"])(
-    "accepts supported Node %s without installing or replacing it",
-    async (version) => {
-      const fixture = await createFixture();
-      const result = await runInstaller(
-        fixture,
-        ["--version", "0.3.0", "--dry-run"],
-        {
-          FAKE_NODE_VERSION: version,
-        },
-      );
-      expect(result.stdout).toContain(`Runtime: Node.js ${version}`);
-    },
-  );
+  describe("Node.js version policy", () => {
+    it.each(["22.24.0", "24.24.0", "26.15.0"])(
+      "accepts supported Node %s without installing or replacing it",
+      async (version) => {
+        const fixture = await createFixture();
+        const result = await runInstaller(
+          fixture,
+          ["--version", "0.3.0", "--dry-run"],
+          {
+            FAKE_NODE_VERSION: version,
+          },
+        );
+        expect(result.stdout).toContain(`Runtime: Node.js ${version}`);
+      },
+    );
 
-  it.each(["22.18.9", "24.10.9", "23.0.0", "26.0.0-rc.1"])(
-    "rejects unsupported Node %s before invoking npm",
-    async (version) => {
+    it.each([
+      "22.18.9",
+      "22.23.9",
+      "24.10.9",
+      "24.23.9",
+      "23.0.0",
+      "26.0.0-rc.1",
+      "26.14.9",
+    ])("rejects unsupported Node %s before invoking npm", async (version) => {
       const fixture = await createFixture();
       await expect(
         runInstaller(fixture, ["--version", "0.3.0"], {
@@ -72,8 +79,8 @@ describe("curl installer scenarios", { timeout: 20_000 }, () => {
       await expect(readFile(fixture.npmLog, "utf8")).rejects.toMatchObject({
         code: "ENOENT",
       });
-    },
-  );
+    });
+  });
 
   it("resolves and validates the latest REA release tag", async () => {
     const fixture = await createFixture();
@@ -93,7 +100,9 @@ describe("curl installer scenarios", { timeout: 20_000 }, () => {
       code: "ENOENT",
     });
   });
+});
 
+describe("curl installer failure recovery", { timeout: 20_000 }, () => {
   // Keep each distinct failure route while checking its reason and recovery.
   it.each([
     [
@@ -465,7 +474,7 @@ const createFixture = async (): Promise<InstallerFixture> => {
     executable(
       join(bin, "node"),
       `#!/bin/sh
-if [ "$1" = "-p" ]; then printf '%s\n' "\${FAKE_NODE_VERSION:-24.18.0}"; else exec ${shellQuote(process.execPath)} "$@"; fi
+if [ "$1" = "-p" ]; then printf '%s\n' "\${FAKE_NODE_VERSION:-24.24.0}"; else exec ${shellQuote(process.execPath)} "$@"; fi
 `,
     ),
     executable(
